@@ -757,6 +757,10 @@ main > section.cx-in-b{animation:cxInB .24s cubic-bezier(.2,.8,.2,1)}
   #cxOk circle,#cxOk path{stroke-dashoffset:0}
   .item .head:active{transform:none}
 }
+.snchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.snchips:empty{display:none}
+.snchip{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border-radius:18px;background:var(--soft);border:1.5px solid var(--gd)}
+.snchip b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.snchip button{width:26px;height:26px;border-radius:50%;background:#1a1a1a;color:#fff;font-size:12px;padding:0}
 </style>
 </head>
 <body>
@@ -815,7 +819,7 @@ main > section.cx-in-b{animation:cxInB .24s cubic-bezier(.2,.8,.2,1)}
       <p class="lg-msg" id="lgMsg" role="alert"></p>
     </div></div>
   </div>
-  <footer class="cx-foot"><b>CMCOOKING</b> · live v1.4</footer>
+  <footer class="cx-foot"><b>CMCOOKING</b> · live v1.5</footer>
 </section>
 
 <section id="vHome" class="hide">
@@ -1007,8 +1011,10 @@ main > section.cx-in-b{animation:cxInB .24s cubic-bezier(.2,.8,.2,1)}
     <div id="snBox" class="hide">
       <label for="sn">SN เครื่องใหม่ <span id="snFrom"></span></label>
       <select id="sn"></select>
+      <div id="snChips" class="snchips"></div>
+      <p class="hint" id="snCount"></p>
       <p class="hint" id="snHint"></p>
-      <label for="snOld">SN เครื่องเก่าที่ถอดออก</label>
+      <label for="snOld">SN เครื่องเก่าที่ถอดออก (หลายตัวคั่นด้วย ,)</label>
       <input id="snOld" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button id="snDel" type="button" class="del"><svg class="ic"><use href="#i-trash"/></svg>ลบ SN</button>
     </div>
@@ -1143,7 +1149,7 @@ let formSnap0 = '';
 function formSnap(){
   return JSON.stringify([F.map(k => $(k).value), $('ppSub').value,
     exRows().map(r => r.dataset.kept || (r.querySelector('.exSub') || {}).value || ''),
-    $('snBox').classList.contains('hide'), $('sn').value, $('snOld').value, $('lineBox').classList.contains('hide'), $('spOld').value, $('spOldBox').classList.contains('hide')]);
+    $('snBox').classList.contains('hide'), SNS.join(','), $('snOld').value, $('lineBox').classList.contains('hide'), $('spOld').value, $('spOldBox').classList.contains('hide')]);
 }
 function formClean(){ formSnap0 = formSnap(); }
 function formDirty(){ return curView === 'vForm' && formSnap() !== formSnap0; }
@@ -1434,7 +1440,7 @@ function itemHtml(r){
         <button type="button" class="chev" data-a="tog" aria-expanded="false" aria-label="รายละเอียด">${ic('chev')}</button>
       </div>
       <div class="detail">
-        <dl class="kv">${pwDetail(r)}${repDetail(r)}${kv('Pain Point', p, 'full')}${ex.length ? `<div class="full"><dt>Sub เพิ่มเติม</dt><dd>${ex.map(x => `<span class="pn pnx"><i class="dot" style="background:${ppColor(x.id)}"></i>${esc(x.t)}</span>`).join('')}</dd></div>` : ''}${r.spOld ? kv('SP ใหม่', r.sp) + kv('SP เดิม', r.spOld) : kv('SP', r.sp, 'full')}${r.sn ? `<div><dt>SN ใหม่</dt><dd><button type="button" class="snbtn" data-a="sn">${esc(r.sn)} ›</button><button type="button" class="bcbtn" data-a="bc" data-sn="${esc(r.sn)}" aria-label="Barcode" title="Barcode"><svg class="ic" aria-hidden="true"><use href="#i-bar"/></svg></button></dd></div>` : ''}${r.snOld ? `<div><dt>SN เก่า</dt><dd><span class="sno">${esc(r.snOld)}</span><button type="button" class="bcbtn" data-a="bc" data-sn="${esc(r.snOld)}" aria-label="Barcode" title="Barcode"><svg class="ic" aria-hidden="true"><use href="#i-bar"/></svg></button></dd></div>` : ''}${r.spPin ? `<div><dt>พิกัด SP</dt><dd><a class="lnk" target="_blank" rel="noopener noreferrer" href="${mapLink(r.spPin)}">${esc(r.spPin)}</a></dd></div>` : ''}${kv('Line Type', r.drum)}${kv('Range', rg)}${pp ? `<div><dt>Pain Point Pin</dt><dd><a class="lnk" target="_blank" rel="noopener noreferrer" href="${pp}">${esc(r.ppPin)}</a></dd></div>` : ''}${kv('Name Plate', r.plate)}</dl>
+        <dl class="kv">${pwDetail(r)}${repDetail(r)}${kv('Pain Point', p, 'full')}${ex.length ? `<div class="full"><dt>Sub เพิ่มเติม</dt><dd>${ex.map(x => `<span class="pn pnx"><i class="dot" style="background:${ppColor(x.id)}"></i>${esc(x.t)}</span>`).join('')}</dd></div>` : ''}${r.spOld ? kv('SP ใหม่', r.sp) + kv('SP เดิม', r.spOld) : kv('SP', r.sp, 'full')}${r.sn ? `<div><dt>SN ใหม่${splitSn(r.sn).length > 1 ? ' (' + splitSn(r.sn).length + ')' : ''}</dt><dd><button type="button" class="snbtn" data-a="sn">${splitSn(r.sn).map(x => esc(x)).join(', ')} ›</button><button type="button" class="bcbtn" data-a="bc" data-sn="${esc(splitSn(r.sn)[0])}" aria-label="Barcode" title="Barcode"><svg class="ic" aria-hidden="true"><use href="#i-bar"/></svg></button></dd></div>` : ''}${r.snOld ? `<div><dt>SN เก่า</dt><dd><span class="sno">${esc(r.snOld)}</span><button type="button" class="bcbtn" data-a="bc" data-sn="${esc(r.snOld)}" aria-label="Barcode" title="Barcode"><svg class="ic" aria-hidden="true"><use href="#i-bar"/></svg></button></dd></div>` : ''}${r.spPin ? `<div><dt>พิกัด SP</dt><dd><a class="lnk" target="_blank" rel="noopener noreferrer" href="${mapLink(r.spPin)}">${esc(r.spPin)}</a></dd></div>` : ''}${kv('Line Type', r.drum)}${kv('Range', rg)}${pp ? `<div><dt>Pain Point Pin</dt><dd><a class="lnk" target="_blank" rel="noopener noreferrer" href="${pp}">${esc(r.ppPin)}</a></dd></div>` : ''}${kv('Name Plate', r.plate)}</dl>
         ${r.note ? `<div class="dtl"><p>${esc(r.note)}</p></div>` : ''}
         <p class="meta">บันทึก ${esc(String(r.at || '').slice(0, 16))} · ${esc(r.team || '-')}${r.upAt ? ' · แก้ไข ' + esc(ts(r.upAt, d0)) + ' · ' + esc(r.upTeam || '-') : ''}</p>
         <div class="row">
@@ -1484,7 +1490,7 @@ function lock(on){
   $('ppMain').disabled = on; $('ppSub').disabled = on || !$('ppMain').value;
   $('lineAdd').disabled = on; $('lineDel').disabled = on; $('chgNet').disabled = on;
   $('save').disabled = on; $('gps').disabled = on; $('ppGps').disabled = on; $('spGps').disabled = on;
-  $('exAdd').disabled = on; ['sn','snOld','snAdd','snDel','spOld','spOldAdd','spOldDel'].forEach(k => $(k).disabled = on); $('exBox').querySelectorAll('select,button').forEach(el => el.disabled = on);
+  $('exAdd').disabled = on; ['sn','snOld','snAdd','snDel','spOld','spOldAdd','spOldDel'].forEach(k => $(k).disabled = on); document.querySelectorAll('#snChips button').forEach(b => b.disabled = on); $('exBox').querySelectorAll('select,button').forEach(el => el.disabled = on);
 }
 
 /* Pain Point: Main → Sub */
@@ -1588,20 +1594,36 @@ function loadStock(force){
   if (!force && Date.now() - stockAt < 60000) return Promise.resolve(STOCK);
   return api('oh_list', {status: 'stock'}).then(j => { if (j && j.ok) { STOCK = j.devices; stockAt = Date.now(); } return STOCK; });
 }
-function fillSnSel(cur){
-  const sel = $('sn'), keep = cur !== undefined ? cur : sel.value;
-  const isAdm = me && me.role === 'admin';
-  sel.length = 0; sel.add(new Option(STOCK.length ? '— เลือก SN จาก On Hand —' : '— ไม่มี SN ในคลัง —', ''));
-  if (keep && !STOCK.some(d => d.sn.toLowerCase() === keep.toLowerCase())) sel.add(new Option(keep + ' (SN ปัจจุบันของงานนี้)', keep));
-  const groups = {}; STOCK.forEach(d => { const k = d.type || '-'; (groups[k] = groups[k] || []).push(d); });
+/* หลาย SN ต่องาน: SNS = รายการ SN ของงานที่กำลังเปิดฟอร์ม (แสดงเป็นชิป) */
+let SNS = [];
+const splitSn = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+function fillSnSel(){
+  const sel = $('sn'), isAdm = me && me.role === 'admin';
+  const used = new Set(SNS.map(x => x.toLowerCase()));
+  const free = STOCK.filter(d => !used.has(d.sn.toLowerCase()));
+  sel.length = 0; sel.add(new Option(free.length ? '— เลือก SN จาก On Hand (เพิ่มได้อีก) —' : (STOCK.length ? '— เลือกครบแล้วหรือไม่มี SN ว่าง —' : '— ไม่มี SN ในคลัง —'), ''));
+  const groups = {}; free.forEach(d => { const k = d.type || '-'; (groups[k] = groups[k] || []).push(d); });
   Object.keys(groups).sort().forEach(k => { const g = document.createElement('optgroup'); g.label = k + ' (' + groups[k].length + ')'; groups[k].forEach(d => g.appendChild(new Option(d.sn + (isAdm ? ' · ' + d.team : ''), d.sn))); sel.appendChild(g); });
-  sel.value = keep || '';
+  sel.value = '';
   $('snFrom').textContent = isAdm ? '(On Hand ทุกทีม)' : '(On Hand ' + (me && me.team ? me.team : 'ทีมของคุณ') + ')';
-  $('snHint').textContent = STOCK.length ? 'ในคลัง ' + STOCK.length + ' เครื่อง' : 'คลังทีมว่าง แจ้ง Chef ให้รับเครื่องเข้าคลัง';
+  $('snHint').textContent = free.length ? 'ว่างในคลัง ' + free.length + ' เครื่อง' : 'คลังทีมว่าง แจ้ง Chef ให้รับเครื่องเข้าคลัง';
 }
+function renderSn(){
+  $('snChips').innerHTML = SNS.map((x, i) => '<span class="snchip"><b>' + esc(x) + '</b><button type="button" data-i="' + i + '" aria-label="เอาออก">✕</button></span>').join('');
+  $('snCount').textContent = SNS.length ? 'เลือกแล้ว ' + SNS.length + ' / 5 ตัว' : '';
+  fillSnSel();
+}
+function addSn(v){
+  v = String(v || '').trim(); if (!v) return;
+  if (SNS.some(x => x.toLowerCase() === v.toLowerCase())) return say('SN ' + v + ' อยู่ในรายการแล้ว');
+  if (SNS.length >= 5) return say('ใส่ SN ได้ไม่เกิน 5 ตัวต่องาน');
+  SNS.push(v); renderSn();
+}
+$('sn').onchange = () => addSn($('sn').value);
+$('snChips').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; SNS.splice(+b.dataset.i, 1); renderSn(); };
 function setSn(on){ $('snBox').classList.toggle('hide', !on); $('snAdd').classList.toggle('hide', on); }
-$('snAdd').onclick = () => { setSn(true); loadStock(true).then(() => fillSnSel()); $('sn').focus(); };
-$('snDel').onclick = () => { $('sn').value = ''; $('snOld').value = ''; setSn(false); };
+$('snAdd').onclick = () => { setSn(true); loadStock(true).then(() => renderSn()); $('sn').focus(); };
+$('snDel').onclick = () => { SNS = []; $('snOld').value = ''; renderSn(); setSn(false); };
 $('toolOh').onclick = () => { say(); view('vOh'); $('ohQ').value = ''; drawOh(true); };
 $('ohQ').oninput = () => drawOh(false);
 $('ohList').onclick = e => { const bc = e.target.closest('[data-bc]'); if (bc) return openBar(bc.dataset.bc); const it = e.target.closest('.item.ohjob'); if (it) openJob(it.dataset.sn, it.dataset.job); };
@@ -2654,7 +2676,7 @@ $('lineDel').onclick = () => { $('drum').value = ''; sync('drumChips', 'drum'); 
 /* keepSn: เก็บค่า SN เดิมของรายการ (ถ้าเคยบันทึกไว้) เพื่อไม่ให้หายตอนแก้ไข — ไม่แสดงในฟอร์ม */
 function fill(r){
   F.forEach(k => $(k).value = r[k] ?? '');
-  keepSn = r.sn || ''; $('snOld').value = r.snOld || ''; setSn(!!(r.sn || r.snOld)); fillSnSel(keepSn);
+  SNS = splitSn(r.sn); $('snOld').value = r.snOld || ''; setSn(!!(r.sn || r.snOld)); renderSn();
   setPain(r); setLine(!!r.drum); sync('drumChips', 'drum');
   setExtra(r.extra || []); spFmtShow();
   spBase = r.sp || ''; spOldNo = false; $('spOld').value = r.spOld || ''; setSpOld(!!r.spOld); spFmtShow('spOld', 'spOldFmt');
@@ -2664,7 +2686,7 @@ function fill(r){
 
 /* mode: 'new' (มาจากขั้นที่ 1) | 'again' (คัดลอกลูกค้าจากรายการเดิม) | 'edit' (แก้ไขรายการเดิม) */
 function openForm(mode, id){
-  const p = loadPP(); loadStock(true).then(() => fillSnSel());
+  const p = loadPP(); loadStock(true).then(() => renderSn());
   say(); formSeq++; $('id').value = id || '';
   $('fmode').textContent = mode === 'edit' ? 'แก้ไขงานเดิม'
     : mode === 'again' ? 'งานใหม่ · คัดลอกข้อมูลลูกค้า (งานเดิมไม่ถูกทับ)'
@@ -2682,8 +2704,8 @@ $('items').onclick = async e => {
   if (b.dataset.a === 'tog') return toggle(el);
   if (b.dataset.a === 'bc') return openBar(b.dataset.sn);
   if (b.dataset.a === 'sn') {
-    if (me && me.role === 'admin') { location.href = 'onhand.html#q=' + encodeURIComponent(r.sn); return; }
-    view('vOh'); $('ohQ').value = r.sn; drawOh(true); return;
+    if (me && me.role === 'admin') { location.href = 'onhand.html#q=' + encodeURIComponent(splitSn(r.sn)[0] || ''); return; }
+    view('vOh'); $('ohQ').value = splitSn(r.sn)[0] || ''; drawOh(true); return;
   }
   if (b.dataset.a === 'edit') {
     openForm('edit', id); const my = formSeq;
@@ -2904,7 +2926,7 @@ $('ppGps').onclick = async () => {
 $('save').onclick = () => busy($('save'), 'กำลังบันทึก…', async () => {
   say(); spOldAuto();
   const snOn = !$('snBox').classList.contains('hide');
-  const rec = {id: $('id').value, sn: snOn ? $('sn').value : '', snOld: snOn ? $('snOld').value.trim() : ''};
+  const rec = {id: $('id').value, sn: snOn ? SNS.join(',') : '', snOld: snOn ? $('snOld').value.trim() : ''};
   if (snOn && !rec.sn && !rec.snOld) return say('เลือก SN เครื่องใหม่ หรือกรอก SN เครื่องเก่า หรือกด ลบข้อมูล SN'); F.forEach(k => rec[k] = $(k).value.trim());
   if (!(rec.id ? /^(888|880)\d+$/ : /^(888|880)\d{7}$/).test(rec.net)) return say('Internet No. ต้องเป็นตัวเลข 10 หลัก ขึ้นต้นด้วย 888 หรือ 880');
   rec.spOld = $('spOldBox').classList.contains('hide') ? '' : $('spOld').value.trim();
@@ -2933,6 +2955,6 @@ try { const h = new URLSearchParams(location.hash.slice(1)); if (token && me && 
   else if (token && me && !me.mustChange && h.get('bar')) openBar(h.get('bar'), true); } catch (e) {}
 try { const fl = sessionStorage.getItem('flash'); if (fl) { sessionStorage.removeItem('flash'); say(fl); } } catch (e) {}
 </script>
-<footer class="cx-foot" aria-label="เวอร์ชัน"><b>CMCOOKING</b> · live v1.4</footer>
+<footer class="cx-foot" aria-label="เวอร์ชัน"><b>CMCOOKING</b> · live v1.5</footer>
 </body>
 </html>
