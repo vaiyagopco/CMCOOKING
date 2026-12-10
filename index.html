@@ -761,6 +761,14 @@ main > section.cx-in-b{animation:cxInB .24s cubic-bezier(.2,.8,.2,1)}
 .snchip{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border-radius:18px;background:var(--soft);border:1.5px solid var(--gd)}
 .snchip b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
 .snchip button{width:26px;height:26px;border-radius:50%;background:#1a1a1a;color:#fff;font-size:12px;padding:0}
+/* ===== v1.6 Power: กรอบโปร่ง + จุดสี, ป้ายแถวล่าง ===== */
+.pw2{--c:#43A047;display:inline-flex;align-items:center;gap:5px;font:800 12px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:1px 9px 1px 7px;border-radius:999px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);color:#1a1a1a;white-space:nowrap;flex:none}
+.pw2 i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+.pw2.g{--c:#43A047}.pw2.y{--c:#F2B300}.pw2.o{--c:#F58220}.pw2.r{--c:#D93025}
+.item .bdg2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0 0}
+.item .bdg2:empty{display:none}
+.item .bdg2 .rpb{margin:0}
+.pw-dd .pw2{font-size:12px}
 </style>
 </head>
 <body>
@@ -819,7 +827,7 @@ main > section.cx-in-b{animation:cxInB .24s cubic-bezier(.2,.8,.2,1)}
       <p class="lg-msg" id="lgMsg" role="alert"></p>
     </div></div>
   </div>
-  <footer class="cx-foot"><b>CMCOOKING</b> · live v1.5</footer>
+  <footer class="cx-foot"><b>CMCOOKING</b> · live v1.6</footer>
 </section>
 
 <section id="vHome" class="hide">
@@ -1435,8 +1443,8 @@ function itemHtml(r){
   const rg = r.range !== '' && r.range != null ? r.range + ' ม. · ' + (RANGE_FROM[r.rangeFrom] || '-') : '';
   return `<div class="item" data-id="${esc(r.id)}" style="--pc:${pc}">
       <div class="head" data-a="tog">
-        <div class="hl"><div class="l1"><b>${esc(r.net)}</b><span class="bdg">${pwBadge(r)}${repBadge(r)}</span><time>${esc(tm)}</time></div>
-          <div class="pn">${ppIc(pmain, pc)}<span class="pt">${esc(sub)}</span>${ex.length ? ` <span class="x">+${ex.length}</span>` : ''}${who ? ` <span class="tm">· ${esc(who)}</span>` : ''}</div></div>
+        <div class="hl"><div class="l1"><b>${esc(r.net)}</b><time>${esc(tm)}</time></div>
+          <div class="pn">${ppIc(pmain, pc)}<span class="pt">${esc(sub)}</span>${ex.length ? ` <span class="x">+${ex.length}</span>` : ''}${who ? ` <span class="tm">· ${esc(who)}</span>` : ''}</div><div class="bdg2">${pwRowBadge(r)}${repBadge(r)}</div></div>
         <button type="button" class="chev" data-a="tog" aria-expanded="false" aria-label="รายละเอียด">${ic('chev')}</button>
       </div>
       <div class="detail">
@@ -2548,12 +2556,12 @@ function pwParse(s){
 function pwDetail(r){
   const a = r.pwA === '' || r.pwA == null ? null : +r.pwA, z = r.pwZ === '' || r.pwZ == null ? null : +r.pwZ;
   if (a == null && z == null) return '';
-  const b = v => `<span class="pw ${pwLv(v)}">${pwFmt(v)}</span>`;
+  const b = v => pwPill(v, true);
   let h = '';
   if (a != null && z != null) { const d = Math.round((z - a) * 100) / 100; h = `ก่อน ${b(a)} → หลัง ${b(z)} dBm · <b>${d > 0 ? 'ดีขึ้น ' + d.toFixed(2) : d < 0 ? 'แย่ลง ' + Math.abs(d).toFixed(2) : 'เท่าเดิม 0.00'} dB</b>`; }
   else if (z != null) h = `หลัง ${b(z)} dBm · ${PW_LV[pwLv(z)]}`;
   else h = `ก่อน ${b(a)} dBm · ${PW_LV[pwLv(a)]}`;
-  return `<div class="full"><dt>Power ก่อน → หลังแก้ไข</dt><dd class="pw-dd"><div class="pw-t">${h}</div>${pwGauge(a, z)}</dd></div>`;
+  return `<div class="full"><dt>Power ก่อน → หลังแก้ไข</dt><dd class="pw-dd"><div class="pw-t">${h}</div></dd></div>`;
 }
 function pwShow(id){
   const v = pwParse($(id).value), el = $(id + 'lv');
@@ -2621,6 +2629,14 @@ function pwBadge(r){
   const a = r.pwA === '' || r.pwA == null ? null : +r.pwA, z = r.pwZ === '' || r.pwZ == null ? null : +r.pwZ;
   if (z != null) return `<span class="pw ${pwLv(z)}" title="Power หลังแก้ไข ${pwFmt(z)} dBm">${pwInt(z)}${a != null ? `<em>${z > a ? '▲' : z < a ? '▼' : '='}</em>` : ''}</span>`;
   if (a != null) return `<span class="pw ${pwLv(a)}" title="Power ก่อนแก้ไข ${pwFmt(a)} dBm"><small>ก่อน</small>${pwInt(a)}</span>`;
+  return '';
+}
+/* v1.6 ป้าย Power: กรอบโปร่ง + จุดสีหน้า (รายการ = ค่าเต็มตัด, รายละเอียด = 2 ตำแหน่ง) */
+const pwPill = (v, full) => `<span class="pw2 ${pwLv(v)}" title="Power ${pwFmt(v)} dBm"><i></i>${full ? pwFmt(v) : pwInt(v)}</span>`;
+function pwRowBadge(r){
+  const a = r.pwA === '' || r.pwA == null ? null : +r.pwA, z = r.pwZ === '' || r.pwZ == null ? null : +r.pwZ;
+  if (z != null) return pwPill(z, false);
+  if (a != null) return `<span class="pw2 ${pwLv(a)}" title="Power ก่อนแก้ไข ${pwFmt(a)} dBm"><i></i>ก่อน ${pwInt(a)}</span>`;
   return '';
 }
 const pgPos = v => Math.max(0, Math.min(100, (v + 40) / 20 * 100)).toFixed(1) + '%';
@@ -2955,6 +2971,6 @@ try { const h = new URLSearchParams(location.hash.slice(1)); if (token && me && 
   else if (token && me && !me.mustChange && h.get('bar')) openBar(h.get('bar'), true); } catch (e) {}
 try { const fl = sessionStorage.getItem('flash'); if (fl) { sessionStorage.removeItem('flash'); say(fl); } } catch (e) {}
 </script>
-<footer class="cx-foot" aria-label="เวอร์ชัน"><b>CMCOOKING</b> · live v1.5</footer>
+<footer class="cx-foot" aria-label="เวอร์ชัน"><b>CMCOOKING</b> · live v1.6</footer>
 </body>
 </html>
