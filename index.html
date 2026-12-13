@@ -769,9 +769,27 @@ main > section.cx-in-b{animation:cxInB .24s cubic-bezier(.2,.8,.2,1)}
 .item .bdg2:empty{display:none}
 .item .bdg2 .rpb{margin:0}
 .pw-dd .pw2{font-size:12px}
+/* ===== v1.7: Power จุดสี, แผนที่หมุน + เลือกจุด ===== */
+.pwd{display:inline-flex;align-items:center;gap:5px;font:500 12px/1 ui-monospace,Menlo,Consolas,monospace;color:#1a1a1a;white-space:nowrap;flex:none}
+.pwd i{width:7px;height:7px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+.pwd.g{--c:#43A047}.pwd.y{--c:#F2B300}.pwd.o{--c:#F58220}.pwd.r{--c:#D93025}
+.item .bdg2 time{font-size:12px;color:#555;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mp-nd{width:20px;height:20px;fill:#F5B700;stroke:#000;stroke-width:1.2;display:block;margin:auto}
+.mp-cross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:3;display:none;background:radial-gradient(circle,#F5B700 0 5px,transparent 6px)}
+.mp-cross::before,.mp-cross::after{content:"";position:absolute;background:#000}
+.mp-cross::before{left:0;right:0;top:21px;height:2px}
+.mp-cross::after{top:0;bottom:0;left:21px;width:2px}
+.mp-use{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;display:none;background:#000;color:#fff;border:0;border-radius:999px;padding:11px 20px;font:800 14px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3);white-space:nowrap}
+.picking .mp-cross,.picking .mp-use{display:block}
+.pk-dlg{position:fixed;inset:0;z-index:60;background:#B2D235;display:flex;flex-direction:column;padding:12px;gap:8px}
+.pk-dlg.hide{display:none}
+.pk-top{display:flex;align-items:center;justify-content:space-between}
+.pk-top b{font-size:16px}
+.pk-map{position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;border:2px solid #000;background:#dfe6cf}
+.pk-hint{margin:0;font-size:12px;color:#1a1a1a;font-weight:600}
 </style>
 </head>
-<body>
+<body><div id="pkDlg" class="pk-dlg hide" role="dialog" aria-modal="true" aria-label="เลือกจุดบนแผนที่"><div class="pk-top"><b>เลือกจุดบนแผนที่</b><button type="button" id="pkX" class="ghost">ปิด</button></div><div class="pk-map" id="pkMap"></div><p class="pk-hint">เลื่อนแผนที่ให้กากบาทอยู่ตรงจุด แล้วกด "ใช้จุดนี้"</p></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
@@ -827,7 +845,7 @@ main > section.cx-in-b{animation:cxInB .24s cubic-bezier(.2,.8,.2,1)}
       <p class="lg-msg" id="lgMsg" role="alert"></p>
     </div></div>
   </div>
-  <footer class="cx-foot"><b>CMCOOKING</b> · live v1.6</footer>
+  <footer class="cx-foot"><b>CMCOOKING</b> · live v1.7</footer>
 </section>
 
 <section id="vHome" class="hide">
@@ -965,7 +983,7 @@ main > section.cx-in-b{animation:cxInB .24s cubic-bezier(.2,.8,.2,1)}
   <div class="fs">
     <h3><svg class="ic"><use href="#i-pin"/></svg>Place</h3>
     <label for="pin">Home Pin</label>
-    <div class="inrow"><input id="pin" inputmode="text" placeholder="lat,lng" autocomplete="off"><button id="gps" type="button" class="ghost" aria-label="พิกัดปัจจุบัน" title="พิกัดปัจจุบัน"><svg class="ic"><use href="#i-gps"/></svg></button></div>
+    <div class="inrow"><input id="pin" inputmode="text" placeholder="lat,lng" autocomplete="off"><button id="gps" type="button" class="ghost" aria-label="พิกัดปัจจุบัน" title="พิกัดปัจจุบัน"><svg class="ic"><use href="#i-gps"/></svg></button><button type="button" class="ghost" data-pick="pin" id="pickPin" aria-label="เลือกบนแผนที่" title="เลือกบนแผนที่"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button></div>
   </div>
   <div class="fs">
     <h3><svg class="ic"><use href="#i-list"/></svg>Pain Point</h3>
@@ -980,7 +998,7 @@ main > section.cx-in-b{animation:cxInB .24s cubic-bezier(.2,.8,.2,1)}
     <p class="hint bad" id="ppMsg"></p>
     <div class="fs-sub"><h4><svg class="ic"><use href="#i-pin"/></svg>Pain Point Pin</h4>
     <label for="ppPin">พิกัดจุดที่เกิดปัญหา</label>
-      <div class="inrow"><input id="ppPin" inputmode="text" placeholder="lat,lng" autocomplete="off"><button id="ppGps" type="button" class="ghost" aria-label="จับพิกัดจุดปัญหา" title="จับพิกัดตรงนี้"><svg class="ic"><use href="#i-gps"/></svg></button></div>
+      <div class="inrow"><input id="ppPin" inputmode="text" placeholder="lat,lng" autocomplete="off"><button id="ppGps" type="button" class="ghost" aria-label="จับพิกัดจุดปัญหา" title="จับพิกัดตรงนี้"><svg class="ic"><use href="#i-gps"/></svg></button><button type="button" class="ghost" data-pick="ppPin" id="pickPp" aria-label="เลือกบนแผนที่" title="เลือกบนแผนที่"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button></div>
     </div>
     <div class="fs-sub"><h4><svg class="ic"><use href="#i-ruler"/></svg>Range</h4>
     <div class="grid2"><div><label for="range">ระยะยิงสาย DW (ม.)</label><input id="range" inputmode="numeric" maxlength="4" placeholder="เช่น 120" autocomplete="off"></div>
@@ -1005,7 +1023,7 @@ main > section.cx-in-b{animation:cxInB .24s cubic-bezier(.2,.8,.2,1)}
     <label for="sp">SP Code</label><input id="sp" maxlength="60" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="2805_155_00/01_SP011_3291608/3">
     <p class="hint sp-fmt" id="spFmt"></p>
     <label for="spPin">พิกัด SP</label>
-    <div class="inrow"><input id="spPin" inputmode="text" placeholder="lat,lng (ยืนที่ SP แล้วกดปุ่ม)" autocomplete="off"><button id="spGps" type="button" class="ghost" aria-label="จับพิกัด SP" title="จับพิกัดตรงนี้"><svg class="ic"><use href="#i-gps"/></svg></button></div>
+    <div class="inrow"><input id="spPin" inputmode="text" placeholder="lat,lng (ยืนที่ SP แล้วกดปุ่ม)" autocomplete="off"><button id="spGps" type="button" class="ghost" aria-label="จับพิกัด SP" title="จับพิกัดตรงนี้"><svg class="ic"><use href="#i-gps"/></svg></button><button type="button" class="ghost" data-pick="spPin" id="pickSp" aria-label="เลือกบนแผนที่" title="เลือกบนแผนที่"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button></div>
     <button id="spOldAdd" type="button" class="ghost big"><svg class="ic"><use href="#i-plus"/></svg>SP เดิม (ย้าย SP)</button>
     <div id="spOldBox" class="hide sp-old">
       <label for="spOld">SP เดิม (ก่อนย้าย)</label><input id="spOld" maxlength="60" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="SP ก่อนเปลี่ยน">
@@ -1443,8 +1461,8 @@ function itemHtml(r){
   const rg = r.range !== '' && r.range != null ? r.range + ' ม. · ' + (RANGE_FROM[r.rangeFrom] || '-') : '';
   return `<div class="item" data-id="${esc(r.id)}" style="--pc:${pc}">
       <div class="head" data-a="tog">
-        <div class="hl"><div class="l1"><b>${esc(r.net)}</b><time>${esc(tm)}</time></div>
-          <div class="pn">${ppIc(pmain, pc)}<span class="pt">${esc(sub)}</span>${ex.length ? ` <span class="x">+${ex.length}</span>` : ''}${who ? ` <span class="tm">· ${esc(who)}</span>` : ''}</div><div class="bdg2">${pwRowBadge(r)}${repBadge(r)}</div></div>
+        <div class="hl"><div class="l1"><b>${esc(r.net)}</b>${pwRowBadge(r)}</div>
+          <div class="pn">${ppIc(pmain, pc)}<span class="pt">${esc(sub)}</span>${ex.length ? ` <span class="x">+${ex.length}</span>` : ''}${who ? ` <span class="tm">· ${esc(who)}</span>` : ''}</div><div class="bdg2">${repBadge(r)}<time>${esc(tm)}</time></div></div>
         <button type="button" class="chev" data-a="tog" aria-expanded="false" aria-label="รายละเอียด">${ic('chev')}</button>
       </div>
       <div class="detail">
@@ -1673,24 +1691,35 @@ function cmMap(el){
     street: {url: (z, x, y) => 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png', att: '© OpenStreetMap'},
     sat: {url: (z, x, y) => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x, att: 'ภาพ © Esri'},
   };
-  let base = 'street', z = 16, clat = 15, clng = 104, marks = [], selId = null, meAt = null, pickFn = () => {}, raf = 0;
+  let base = 'street', z = 16, clat = 15, clng = 104, brg = 0, marks = [], selId = null, meAt = null, pickFn = () => {}, raf = 0, pickCb = null;
   el.innerHTML = '<div class="mp-tiles"></div><svg class="mp-lines"></svg><div class="mp-pins"></div>'
-    + '<div class="mp-ctl"><button type="button" data-z="1" aria-label="ซูมเข้า">+</button><button type="button" data-z="-1" aria-label="ซูมออก">−</button></div>'
-    + '<button type="button" class="mp-base">ดาวเทียม</button><button type="button" class="mp-me" aria-label="ตำแหน่งฉัน"><svg class="ic"><use href="#i-gps"/></svg></button><div class="mp-att"></div>';
-  const tl = el.querySelector('.mp-tiles'), ln = el.querySelector('.mp-lines'), pn = el.querySelector('.mp-pins'), att = el.querySelector('.mp-att');
+    + '<div class="mp-ctl"><button type="button" data-z="1" aria-label="ซูมเข้า">+</button><button type="button" data-z="-1" aria-label="ซูมออก">−</button>'
+    + '<button type="button" data-r="-15" aria-label="หมุนซ้าย" title="หมุนซ้าย">↺</button><button type="button" data-r="15" aria-label="หมุนขวา" title="หมุนขวา">↻</button>'
+    + '<button type="button" class="mp-north" aria-label="กลับทิศเหนือ" title="ทิศเหนือ"><svg viewBox="0 0 24 24" class="mp-nd" aria-hidden="true"><path d="M12 2l5.5 19L12 17l-5.5 4z"/></svg></button></div>'
+    + '<button type="button" class="mp-base">ดาวเทียม</button><button type="button" class="mp-me" aria-label="ตำแหน่งฉัน"><svg class="ic"><use href="#i-gps"/></svg></button><div class="mp-att"></div>'
+    + '<div class="mp-cross" aria-hidden="true"></div><button type="button" class="mp-use">ใช้จุดนี้</button>';
+  el.style.touchAction = 'none';
+  const tl = el.querySelector('.mp-tiles'), ln = el.querySelector('.mp-lines'), pn = el.querySelector('.mp-pins'), att = el.querySelector('.mp-att'), nd = el.querySelector('.mp-nd'), useBtn = el.querySelector('.mp-use');
   const tcache = new Map();
   const proj = (lat, lng, zz) => { const s = TS * Math.pow(2, zz), r = Math.sin(lat * Math.PI / 180); return [(lng + 180) / 360 * s, (0.5 - Math.log((1 + r) / (1 - r)) / (4 * Math.PI)) * s]; };
   const unproj = (x, y, zz) => { const s = TS * Math.pow(2, zz), n = Math.PI - 2 * Math.PI * y / s; return [180 / Math.PI * Math.atan(Math.sinh(n)), x / s * 360 - 180]; };
   const W = () => el.clientWidth, H = () => el.clientHeight;
-  const toScreen = (lat, lng) => { const [x, y] = proj(lat, lng, z), [cx, cy] = proj(clat, clng, z); return [x - cx + W() / 2, y - cy + H() / 2]; };
-  const toGeo = (sx, sy) => { const [cx, cy] = proj(clat, clng, z); return unproj(cx + sx - W() / 2, cy + sy - H() / 2, z); };
+  const norm = d => ((d + 180) % 360 + 360) % 360 - 180;
+  const rad = () => brg * Math.PI / 180;
+  const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+  // พิกัดบนจอ = หมุนรอบจุดกลางจอ (ป้ายหมุดยังตั้งตรง แค่ตำแหน่งหมุน)
+  const toScreen = (lat, lng) => { const [x, y] = proj(lat, lng, z), [cx, cy] = proj(clat, clng, z); const [rx, ry] = rot(x - cx, y - cy, rad()); return [rx + W() / 2, ry + H() / 2]; };
+  const toGeo = (sx, sy) => { const [ux, uy] = rot(sx - W() / 2, sy - H() / 2, -rad()), [cx, cy] = proj(clat, clng, z); return unproj(cx + ux, cy + uy, z); };
   function draw(){
     raf = 0;
     const w = W(), h = H(); if (!w || !h) return;
+    // กระเบื้องวาดในกล่องจัตุรัสที่ใหญ่พอให้หมุนแล้วไม่มีช่องว่าง
+    const D = Math.ceil(Math.hypot(w, h)) + 2;
     const tz = Math.max(MINZ, Math.min(MAXZ, Math.round(z))), sc = Math.pow(2, z - tz), ts = TS * sc, n = Math.pow(2, tz);
-    const [px, py] = proj(clat, clng, tz), left = px * sc - w / 2, top = py * sc - h / 2;
+    const [px, py] = proj(clat, clng, tz), ox = px * sc - D / 2, oy = py * sc - D / 2;
+    tl.style.cssText = 'left:' + (w - D) / 2 + 'px;top:' + (h - D) / 2 + 'px;width:' + D + 'px;height:' + D + 'px;transform:rotate(' + brg + 'deg)';
     const used = new Set();
-    for (let x = Math.floor(left / ts); x <= Math.floor((left + w) / ts); x++) for (let y = Math.floor(top / ts); y <= Math.floor((top + h) / ts); y++) {
+    for (let x = Math.floor(ox / ts); x <= Math.floor((ox + D) / ts); x++) for (let y = Math.floor(oy / ts); y <= Math.floor((oy + D) / ts); y++) {
       if (y < 0 || y >= n) continue;
       const k = base + '/' + tz + '/' + x + '/' + y; used.add(k);
       let im = tcache.get(k);
@@ -1700,7 +1729,7 @@ function cmMap(el){
         tcache.set(k, im); tl.appendChild(im);
       }
       im.style.width = im.style.height = (ts + 0.5) + 'px';
-      im.style.transform = 'translate(' + (x * ts - left) + 'px,' + (y * ts - top) + 'px)';
+      im.style.transform = 'translate(' + (x * ts - ox) + 'px,' + (y * ts - oy) + 'px)';
     }
     for (const [k, im] of tcache) if (!used.has(k)) { im.remove(); tcache.delete(k); }
     // หมุด: จุดที่ทับกันบนจอ (ห่างไม่ถึง 18px) กระจายเป็นวง + เส้นชี้ตำแหน่งจริง
@@ -1720,27 +1749,37 @@ function cmMap(el){
     if (meAt) { const p = toScreen(meAt.lat, meAt.lng); html += '<div class="mp-mepos" style="left:' + p[0] + 'px;top:' + p[1] + 'px"></div>'; }
     ln.setAttribute('width', w); ln.setAttribute('height', h); ln.innerHTML = svg; pn.innerHTML = html;
     att.textContent = BASES[base].att;
+    nd.style.transform = 'rotate(' + brg + 'deg)';
   }
   const redraw = () => { if (!raf) raf = requestAnimationFrame(draw); };
   function zoomAt(nz, sx, sy){
     nz = Math.max(MINZ, Math.min(MAXZ + 1, nz));
-    const g = toGeo(sx, sy); z = nz;
-    const [gx, gy] = proj(g[0], g[1], z); [clat, clng] = unproj(gx - sx + W() / 2, gy - sy + H() / 2, z); redraw();
+    const g = toGeo(sx, sy), [ux, uy] = rot(sx - W() / 2, sy - H() / 2, -rad());
+    z = nz; const [gx, gy] = proj(g[0], g[1], z); [clat, clng] = unproj(gx - ux, gy - uy, z); redraw();
   }
-  // ลาก / หยิก / ล้อเมาส์ / แตะหมุด
+  // ลาก / ซูม / หมุน (สองนิ้ว) / แตะหมุด
   const ptr = new Map(); let pinch = null, moved = 0, downAt = 0;
+  const startPinch = () => {
+    const [a, b] = [...ptr.values()], r = el.getBoundingClientRect();
+    pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), ang: Math.atan2(b[1] - a[1], b[0] - a[0]), z, mx: (a[0] + b[0]) / 2 - r.left, my: (a[1] + b[1]) / 2 - r.top};
+  };
   el.addEventListener('pointerdown', e => {
     if (e.target.closest('button')) return;
     el.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
     if (ptr.size === 1) { moved = 0; downAt = Date.now(); }
-    if (ptr.size === 2) { const [a, b] = [...ptr.values()], r = el.getBoundingClientRect(); pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), z, mx: (a[0] + b[0]) / 2 - r.left, my: (a[1] + b[1]) / 2 - r.top}; }
+    if (ptr.size === 2) startPinch();
   });
   el.addEventListener('pointermove', e => {
     if (!ptr.has(e.pointerId)) return;
     const old = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptr.size === 2 && pinch) { const [a, b] = [...ptr.values()]; zoomAt(pinch.z + Math.log2(Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d), pinch.mx, pinch.my); moved = 99; return; }
+    if (ptr.size === 2 && pinch) {
+      const [a, b] = [...ptr.values()], dist = Math.hypot(a[0] - b[0], a[1] - b[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      let da = ang - pinch.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+      zoomAt(pinch.z + Math.log2(dist / pinch.d), pinch.mx, pinch.my);
+      brg = norm(brg + da * 180 / Math.PI); pinch.ang = ang; redraw(); moved = 99; return;
+    }
     const dx = e.clientX - old[0], dy = e.clientY - old[1]; moved += Math.abs(dx) + Math.abs(dy);
-    const [cx, cy] = proj(clat, clng, z); [clat, clng] = unproj(cx - dx, cy - dy, z); redraw();
+    const [ux, uy] = rot(dx, dy, -rad()), [cx, cy] = proj(clat, clng, z); [clat, clng] = unproj(cx - ux, cy - uy, z); redraw();
   });
   const up = e => {
     if (!ptr.has(e.pointerId)) return;
@@ -1753,9 +1792,18 @@ function cmMap(el){
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('wheel', e => { e.preventDefault(); const r = el.getBoundingClientRect(); zoomAt(z - e.deltaY * 0.0025, e.clientX - r.left, e.clientY - r.top); }, {passive: false});
   el.addEventListener('dblclick', e => { const r = el.getBoundingClientRect(); zoomAt(Math.round(z) + 1, e.clientX - r.left, e.clientY - r.top); });
-  el.querySelector('.mp-ctl').onclick = e => { const b = e.target.closest('[data-z]'); if (b) zoomAt(Math.round(z) + Number(b.dataset.z), W() / 2, H() / 2); };
+  el.querySelector('.mp-ctl').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.z) zoomAt(Math.round(z) + Number(b.dataset.z), W() / 2, H() / 2);
+    else if (b.dataset.r) { brg = norm(brg + Number(b.dataset.r)); redraw(); }
+    else if (b.classList.contains('mp-north')) { brg = 0; redraw(); }
+  };
   el.querySelector('.mp-base').onclick = e => { base = base === 'street' ? 'sat' : 'street'; e.target.textContent = base === 'street' ? 'ดาวเทียม' : 'แผนที่'; redraw(); };
   el.querySelector('.mp-me').onclick = () => { if (meAt) api_.setView(meAt.lat, meAt.lng, Math.max(z, 17)); else api_.onMe(); };
+  useBtn.onclick = () => {
+    if (!pickCb) return; const cb = pickCb; pickCb = null; el.classList.remove('picking');
+    cb({lat: clat, lng: clng});
+  };
   window.addEventListener('resize', redraw);
   const api_ = {
     setView(lat, lng, zz){ clat = lat; clng = lng; if (zz != null) z = zz; redraw(); },
@@ -1774,11 +1822,34 @@ function cmMap(el){
     setMe(p){ meAt = p; redraw(); },
     onPick(fn){ pickFn = fn; },
     onMe: () => {},
+    // โหมดเลือกจุด: กากบาทกลางจอ + ปุ่ม "ใช้จุดนี้"
+    pick(cb){ pickCb = cb; el.classList.add('picking'); redraw(); },
+    endPick(){ pickCb = null; el.classList.remove('picking'); },
+    rotate(deg){ brg = norm(deg); redraw(); },
     redraw,
-    state: () => ({z, lat: clat, lng: clng, base}),
+    state: () => ({z, lat: clat, lng: clng, base, brg}),
   };
   return api_;
 }
+/* ---------- v1.7: เลือกจุดบนแผนที่ให้ช่องพิกัด (Place / Pain Point Pin / พิกัด SP) ---------- */
+let pkMapO = null, pkTarget = null;
+function pkOpen(id){
+  pkTarget = id;
+  const parts = $(id).value.trim() ? $(id).value.split(',').map(Number) : [];
+  const cur = parts.length === 2 && parts.every(Number.isFinite) && (parts[0] || parts[1]) ? parts : null;
+  if (!pkMapO) pkMapO = cmMap($('pkMap'));
+  $('pkDlg').classList.remove('hide');
+  pkMapO.endPick(); pkMapO.pick(p => {
+    $(pkTarget).value = p.lat.toFixed(6) + ',' + p.lng.toFixed(6);
+    pkClose(); say('เติมพิกัดแล้ว');
+  });
+  if (cur) pkMapO.setView(cur[0], cur[1], 18);
+  else { pkMapO.setView(15, 104, 14); geoNow().then(p => pkMapO.setView(p.lat, p.lng, 18)).catch(() => {}); }
+  pkMapO.redraw();
+}
+function pkClose(){ if (pkMapO) pkMapO.endPick(); $('pkDlg').classList.add('hide'); }
+document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => pkOpen(b.dataset.pick)));
+$('pkX').onclick = pkClose;
 function geoNow(){
   return new Promise((res, rej) => {
     if (!navigator.geolocation) return rej(new Error('เครื่องนี้ไม่รองรับ GPS'));
@@ -2631,12 +2702,12 @@ function pwBadge(r){
   if (a != null) return `<span class="pw ${pwLv(a)}" title="Power ก่อนแก้ไข ${pwFmt(a)} dBm"><small>ก่อน</small>${pwInt(a)}</span>`;
   return '';
 }
-/* v1.6 ป้าย Power: กรอบโปร่ง + จุดสีหน้า (รายการ = ค่าเต็มตัด, รายละเอียด = 2 ตำแหน่ง) */
-const pwPill = (v, full) => `<span class="pw2 ${pwLv(v)}" title="Power ${pwFmt(v)} dBm"><i></i>${full ? pwFmt(v) : pwInt(v)}</span>`;
+/* v1.7 ป้าย Power: จุดสี + ค่า (ไม่มีกรอบ) */
+const pwPill = (v, full) => `<span class="pwd ${pwLv(v)}" title="Power ${pwFmt(v)} dBm"><i></i>${pwFmt(v)}</span>`;
 function pwRowBadge(r){
   const a = r.pwA === '' || r.pwA == null ? null : +r.pwA, z = r.pwZ === '' || r.pwZ == null ? null : +r.pwZ;
   if (z != null) return pwPill(z, false);
-  if (a != null) return `<span class="pw2 ${pwLv(a)}" title="Power ก่อนแก้ไข ${pwFmt(a)} dBm"><i></i>ก่อน ${pwInt(a)}</span>`;
+  if (a != null) return `<span class="pwd ${pwLv(a)}" title="Power ก่อนแก้ไข ${pwFmt(a)} dBm"><i></i>ก่อน ${pwFmt(a)}</span>`;
   return '';
 }
 const pgPos = v => Math.max(0, Math.min(100, (v + 40) / 20 * 100)).toFixed(1) + '%';
@@ -2971,6 +3042,6 @@ try { const h = new URLSearchParams(location.hash.slice(1)); if (token && me && 
   else if (token && me && !me.mustChange && h.get('bar')) openBar(h.get('bar'), true); } catch (e) {}
 try { const fl = sessionStorage.getItem('flash'); if (fl) { sessionStorage.removeItem('flash'); say(fl); } } catch (e) {}
 </script>
-<footer class="cx-foot" aria-label="เวอร์ชัน"><b>CMCOOKING</b> · live v1.6</footer>
+<footer class="cx-foot" aria-label="เวอร์ชัน"><b>CMCOOKING</b> · live v1.7</footer>
 </body>
 </html>

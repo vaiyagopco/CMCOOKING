@@ -196,6 +196,8 @@ header.cx .cx-gear.cx-logo{width:28px;height:28px;flex:none}
 .cx-tb{background:#E53935;color:#fff;font-size:9px;font-weight:900;letter-spacing:1px;padding:1px 5px;border-radius:4px;line-height:1.35}
 /* ข้อความรองที่วางบนพื้นมะนาว: ใช้สี hint (คมกว่า) */
 .hint,.empty,label,.lbar span,.who,.cx-who,header small,.tool small,.exn,.bt-grp,.dh{color:#3d4433}
+/* v1.7: ไอคอนทอง = เมนูที่ CHEF เท่านั้น */
+.cx-card.chef .cx-ic{color:#F5B700}
 </style>
 </head>
 <body>
@@ -206,10 +208,10 @@ header.cx .cx-gear.cx-logo{width:28px;height:28px;flex:none}
 <p id="msg" role="alert"></p>
 <div class="cx-who"><b id="cap"></b><span class="tag" style="background:#000;color:#fff">CHEF</span></div>
 <div class="cx-cards">
-  <a class="cx-card" id="apTile" href="approve.html"><svg class="cx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><b>อนุมัติ</b><small id="pendTxt">กำลังโหลด…</small></a>
-  <a class="cx-card" href="pp.html"><svg class="cx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1zM8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2M9 12h6M9 16h6"/></svg><b>Pain Point</b></a>
+  <a class="cx-card chef" id="apTile" href="approve.html"><svg class="cx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><b>อนุมัติ</b><small id="pendTxt">กำลังโหลด…</small></a>
+  <a class="cx-card chef" href="pp.html"><svg class="cx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1zM8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2M9 12h6M9 16h6"/></svg><b>Pain Point</b></a>
   <a class="cx-card" href="index.html#report"><svg class="cx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><b>Report</b></a>
-  <a class="cx-card" href="users.html"><svg class="cx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><b>Users</b></a>
+  <a class="cx-card chef" href="users.html"><svg class="cx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><b>Users</b></a>
   <a class="cx-card" href="onhand.html"><svg class="cx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg><b>On Hand</b></a>
   <a class="cx-card" href="index.html"><svg class="cx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"/></svg><b>KITCHEN</b></a>
 </div>
@@ -266,6 +268,6 @@ function cxBrand(u){
 }
 cxBrand(typeof me !== "undefined" ? me : null);
 </script>
-<footer class="cx-foot" aria-label="เวอร์ชัน"><b>CMCOOKING</b> · live v1.6</footer>
+<footer class="cx-foot" aria-label="เวอร์ชัน"><b>CMCOOKING</b> · live v1.7</footer>
 </body>
 </html>
